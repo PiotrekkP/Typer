@@ -1,60 +1,4 @@
 services:
-
-  # ── PostgreSQL ───────────────────────────────────────────────
-  postgres:
-    image: postgres:16-alpine
-    container_name: typer-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
-    volumes:
-      - typer_pgdata:/var/lib/postgresql/data
-    ports:
-      # pgAdmin / psql przez tunel SSH — tylko localhost na VPS, nie publicznie
-      - "127.0.0.1:5432:5432"
-    networks:
-      - typer-internal
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # ── Typer.Api ────────────────────────────────────────────────
-  api:
-    build:
-      context: .
-      dockerfile: src/Typer.Api/Dockerfile
-      args:
-        BUILD_VERSION: ${BUILD_VERSION:-dev}
-    image: typer-api:latest
-    container_name: typer-api
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      ConnectionStrings__DefaultConnection: >-
-        Host=postgres;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
-      Jwt__Secret: ${JWT_SECRET}
-      Jwt__Issuer: ${JWT_ISSUER:-Typer.Api}
-      Jwt__Audience: ${JWT_AUDIENCE:-Typer.Client}
-      Jwt__ExpirationMinutes: ${JWT_EXPIRATION_MINUTES:-120}
-      Admin__AdminEmails__0: ${ADMIN_EMAIL:-piotr.paluszek1@gmail.com}
-      Vip__VipEmails__0: ${VIP_EMAIL:-}
-      ASPNETCORE_ENVIRONMENT: Production
-    networks:
-      - typer-internal
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/health || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 60s
-
-  # ── Typer.Web ────────────────────────────────────────────────
   web:
     build:
       context: .
@@ -64,23 +8,7 @@ services:
     image: typer-web:latest
     container_name: typer-web
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
-      ConnectionStrings__DefaultConnection: >-
-        Host=postgres;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
-      Jwt__Secret: ${JWT_SECRET}
-      Jwt__Issuer: ${JWT_ISSUER:-Typer.Api}
-      Jwt__Audience: ${JWT_AUDIENCE:-Typer.Client}
-      ApiBaseUrl: http://api:8080
-      Admin__AdminEmails__0: ${ADMIN_EMAIL:-piotr.paluszek1@gmail.com}
-      Vip__VipEmails__0: ${VIP_EMAIL:-}
-      FootballData__Enabled: ${FOOTBALL_DATA_ENABLED:-false}
-      FootballData__AuthToken: ${FOOTBALL_DATA_AUTH_TOKEN:-}
-      FootballData__PollIntervalSeconds: ${FOOTBALL_DATA_POLL_INTERVAL_SECONDS:-60}
-      FootballData__DiscoveryPollIntervalSeconds: ${FOOTBALL_DATA_DISCOVERY_POLL_INTERVAL_SECONDS:-60}
-      FootballData__DiscoveryMaxAttempts: ${FOOTBALL_DATA_DISCOVERY_MAX_ATTEMPTS:-10}
       ASPNETCORE_ENVIRONMENT: Production
     networks:
       - typer-internal
@@ -89,16 +17,13 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 90s
+      start_period: 30s
 
-  # ── Nginx (reverse proxy + TLS termination) ──────────────────
   nginx:
     image: nginx:1.27-alpine
     container_name: typer-nginx
     restart: unless-stopped
     depends_on:
-      api:
-        condition: service_healthy
       web:
         condition: service_healthy
     ports:
@@ -117,26 +42,19 @@ services:
       timeout: 5s
       retries: 3
 
-  # ── Certbot (Let's Encrypt renewal) ─────────────────────────
   certbot:
     image: certbot/certbot:latest
     container_name: typer-certbot
+    restart: unless-stopped
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
       - certbot-www:/var/www/certbot
-    entrypoint: >
-      /bin/sh -c "
-        trap exit TERM;
-        while :; do
-          certbot renew --webroot -w /var/www/certbot --quiet;
-          sleep 12h & wait $!;
-        done
-      "
+    entrypoint: >-
+      /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
 
 networks:
   typer-internal:
     driver: bridge
 
 volumes:
-  typer_pgdata:
   certbot-www:
