@@ -28,15 +28,25 @@
 
             <button type="button"
                     class="advent-door @(opened ? "is-open" : "") @(available ? "is-available" : "is-locked")"
-                    disabled="@(!available || opened)"
-                    @onclick="() => RequestOpenDoor(dayNumber)"
-                    aria-label="@(opened ? $"Okienko {dayNumber} otwarte" : $"Okienko {dayNumber}")">
+                    disabled="@(!available)"
+                    @onclick="() => ToggleDoor(dayNumber)"
+                    aria-label="@(opened ? $"Ukryj okienko {dayNumber}" : $"Okienko {dayNumber}")">
                 <span class="advent-door__number">@dayNumber</span>
                 @if (opened)
                 {
                     <span class="advent-door__message">
-                        <strong>Okienko @dayNumber</strong>
-                        <span>Tu pojawi się treść na ten dzień.</span>
+                        @if (dayNumber == 6)
+                        {
+                            <img class="advent-door__photo"
+                                 src="/images/pierwsza-wspolna-fotka.jfif"
+                                 alt="Pierwsza wspólna fotka" />
+                            <strong>Pierwsza wspólna fotka &lt;3</strong>
+                        }
+                        else
+                        {
+                            <strong>@GetDoorMessage(dayNumber)</strong>
+                        }
+                        <span class="advent-door__hide">Ukryj kartę</span>
                     </span>
                 }
                 else
@@ -148,4 +158,36 @@
 
         ClosePasswordDialog();
     }
+
+    private async Task ToggleDoor(int day)
+    {
+        if (OpenedDays.Contains(day))
+        {
+            await HideDoor(day);
+        }
+        else
+        {
+            RequestOpenDoor(day);
+        }
+    }
+
+    private async Task HideDoor(int day)
+    {
+        OpenedDays.Remove(day);
+        await JS.InvokeVoidAsync("localStorage.setItem", StorageKey,
+            string.Join(',', OpenedDays.OrderBy(value => value)));
+    }
+
+    private static string GetDoorMessage(int day) => day switch
+    {
+        1 => "Odliczanie",
+        2 => "Czas",
+        3 => "Start",
+        4 => "Jesteś najlepsza",
+        5 => "I Bardzo Cię Kocham",
+        7 => "Szukaaaaj",
+        8 => "Smacznej kawusi",
+        9 => "Może kino?",
+        _ => string.Empty
+    };
 }

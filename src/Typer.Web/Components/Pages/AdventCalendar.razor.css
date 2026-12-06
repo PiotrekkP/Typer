@@ -248,6 +248,21 @@
     background: #7f2427;
 }
 
+.advent-door__photo {
+    width: 100%;
+    max-height: 140px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.advent-door__hide {
+    margin-top: 10px;
+    color: #9f2f32;
+    font-weight: 800;
+    text-decoration: underline;
+}
+
 @media (max-width: 760px) {
     .advent-page { padding: 34px 12px 44px; }
     .advent-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
