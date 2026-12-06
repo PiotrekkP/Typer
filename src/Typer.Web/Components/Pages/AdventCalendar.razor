@@ -35,7 +35,15 @@
                 @if (opened)
                 {
                     <span class="advent-door__message">
-                        @if (dayNumber == 6)
+                        @if (dayNumber == 2)
+                        {
+                            <iframe class="advent-door__video"
+                                    src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&rel=0"
+                                    title="All i want for Christmas is you"
+                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                    allowfullscreen></iframe>
+                        }
+                        else if (dayNumber == 6)
                         {
                             <img class="advent-door__photo"
                                  src="/images/pierwsza-wspolna-fotka.jfif"
@@ -180,12 +188,12 @@
 
     private static string GetDoorMessage(int day) => day switch
     {
-        1 => "Odliczanie",
-        2 => "Czas",
+        1 => "Odliczanie czas start",
+        2 => "Dziękuję za wspólne chwile",
         3 => "Start",
-        4 => "Jesteś najlepsza",
-        5 => "I Bardzo Cię Kocham",
-        7 => "Szukaaaaj",
+        4 => "",
+        5 => "Bardzo Cię Kocham <3",
+        7 => "A teraz szukaaaaj ",
         8 => "Smacznej kawusi",
         9 => "Może kino?",
         _ => string.Empty

@@ -263,6 +263,15 @@
     text-decoration: underline;
 }
 
+.advent-door__video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 8px 0;
+    border: 0;
+    border-radius: 8px;
+}
+
 @media (max-width: 760px) {
     .advent-page { padding: 34px 12px 44px; }
     .advent-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
