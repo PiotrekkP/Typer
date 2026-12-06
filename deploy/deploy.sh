@@ -54,7 +54,7 @@ source "$ENV_FILE"
 set +a
 SITE_DOMAIN="${SITE_DOMAIN:-}"
 if [[ -z "$SITE_DOMAIN" ]]; then
-  error "Brak SITE_DOMAIN w deploy/.env — dodaj np. SITE_DOMAIN=cozatypy.pl"
+  error "Brak SITE_DOMAIN w deploy/.env — dodaj np. SITE_DOMAIN=dlakarolci.pl"
 fi
 
 info "Applying nginx domain: $SITE_DOMAIN"
