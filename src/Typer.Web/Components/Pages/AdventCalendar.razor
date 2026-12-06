@@ -51,7 +51,11 @@
                         {
                             <strong>@GetDoorMessage(dayNumber)</strong>
                         }
-                        <span class="advent-door__hide">Ukryj kartę</span>
+                        <span class="advent-door__hide"
+                              role="button"
+                              tabindex="0"
+                              @onclick="() => HideDoor(dayNumber)"
+                              @onclick:stopPropagation="true">Ukryj kartę</span>
                     </span>
                 }
                 else
@@ -99,13 +103,14 @@
                     <h2 id="video-title">🎵 Piosenka dla Karolci</h2>
                     <button type="button" class="advent-video-close" @onclick="CloseVideoDialog" aria-label="Zamknij">×</button>
                 </div>
-                <audio class="advent-music-player"
+                <audio id="advent-music-player"
+                       class="advent-music-player"
                        controls
-                       autoplay
                        preload="auto">
                     <source src="/audio/all-i-want-for-christmas.mp3" type="audio/mpeg" />
                     Twoja przeglądarka nie obsługuje odtwarzacza audio.
                 </audio>
+                <button type="button" class="advent-music-play" @onclick="PlayMusic">▶ Włącz piosenkę</button>
                 <p>Dotknij przycisku odtwarzania, jeśli Safari nie uruchomi dźwięku automatycznie.</p>
                 <button type="button" class="advent-video-hide" @onclick="HideVideoDoor">Ukryj okienko</button>
             </div>
@@ -243,5 +248,10 @@
     {
         _videoDoor = null;
         await HideDoor(2);
+    }
+
+    private async Task PlayMusic()
+    {
+        await JS.InvokeVoidAsync("adventPlayMusic");
     }
 }
