@@ -18,3 +18,9 @@
     right: 16px;
     top: 10px;
 }
+
+/* ── Kalendarz adwentowy ───────────────────────── */
+.advent-layout {
+    width: 100%;
+    min-height: 100vh;
+}

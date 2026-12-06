@@ -1,0 +1,151 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<PageTitle>Kalendarz adwentowy</PageTitle>
+
+<div class="advent-page">
+    <div class="advent-snow" aria-hidden="true">
+        @for (var i = 1; i <= 28; i++)
+        {
+            <span style="--i:@i">✦</span>
+        }
+    </div>
+
+    <header class="advent-header">
+        <div class="advent-kicker">Adwent 2026</div>
+        <h1>Kalendarz Adwentowy</h1>
+        <p>Codziennie otwórz kolejne okienko.</p>
+    </header>
+
+    <section class="advent-grid" aria-label="Okienka kalendarza adwentowego">
+        @for (var day = 1; day <= 25; day++)
+        {
+            var dayNumber = day;
+            var available = IsDecember && dayNumber <= TodayDay;
+            var opened = OpenedDays.Contains(dayNumber);
+
+            <button type="button"
+                    class="advent-door @(opened ? "is-open" : "") @(available ? "is-available" : "is-locked")"
+                    disabled="@(!available || opened)"
+                    @onclick="() => RequestOpenDoor(dayNumber)"
+                    aria-label="@(opened ? $"Okienko {dayNumber} otwarte" : $"Okienko {dayNumber}")">
+                <span class="advent-door__number">@dayNumber</span>
+                @if (opened)
+                {
+                    <span class="advent-door__message">
+                        <strong>Okienko @dayNumber</strong>
+                        <span>Tu pojawi się treść na ten dzień.</span>
+                    </span>
+                }
+                else
+                {
+                    <span class="advent-door__hint">@(available ? "Otwórz" : "Jeszcze zamknięte")</span>
+                }
+            </button>
+        }
+    </section>
+
+    @if (_passwordDoor is not null)
+    {
+        <div class="advent-password-backdrop" role="presentation">
+            <div class="advent-password-dialog" role="dialog" aria-modal="true" aria-labelledby="password-title">
+                <button type="button" class="advent-password-close" @onclick="ClosePasswordDialog" aria-label="Zamknij">×</button>
+                <div class="advent-password-icon">🎁</div>
+                <h2 id="password-title">Okienko @_passwordDoor</h2>
+                <p>Podaj hasło, aby otworzyć tę niespodziankę.</p>
+
+                <form @onsubmit="VerifyPassword">
+                    <label for="advent-password">Hasło</label>
+                    <input id="advent-password"
+                           type="password"
+                           autocomplete="off"
+                           @bind="_password"
+                           @bind:event="oninput"
+                           autofocus />
+
+                    @if (!string.IsNullOrEmpty(_passwordError))
+                    {
+                        <div class="advent-password-error" role="alert">@_passwordError</div>
+                    }
+
+                    <button type="submit" class="advent-password-submit">Otwórz okienko</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private const string StorageKey = "typer-advent-opened-2026";
+    private const string Password = "piszczel";
+    private HashSet<int> OpenedDays { get; set; } = [];
+    private int? _passwordDoor;
+    private string _password = string.Empty;
+    private string _passwordError = string.Empty;
+    private bool IsDecember => DateTime.Today.Month == 12;
+    private int TodayDay => IsDecember ? DateTime.Today.Day : 0;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var saved = await JS.InvokeAsync<string>("localStorage.getItem", StorageKey);
+        if (!string.IsNullOrWhiteSpace(saved))
+        {
+            foreach (var value in saved.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (int.TryParse(value, out var day) && day is >= 1 and <= 25)
+                {
+                    OpenedDays.Add(day);
+                }
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private void RequestOpenDoor(int day)
+    {
+        if (!IsDecember || day > TodayDay || OpenedDays.Contains(day))
+        {
+            return;
+        }
+
+        _passwordDoor = day;
+        _password = string.Empty;
+        _passwordError = string.Empty;
+    }
+
+    private void ClosePasswordDialog()
+    {
+        _passwordDoor = null;
+        _password = string.Empty;
+        _passwordError = string.Empty;
+    }
+
+    private async Task VerifyPassword()
+    {
+        if (_passwordDoor is null)
+        {
+            return;
+        }
+
+        if (!string.Equals(_password.Trim(), Password, StringComparison.OrdinalIgnoreCase))
+        {
+            _passwordError = "Nieprawidłowe hasło. Spróbuj ponownie.";
+            return;
+        }
+
+        var day = _passwordDoor.Value;
+        OpenedDays.Add(day);
+        await JS.InvokeVoidAsync("localStorage.setItem", StorageKey,
+            string.Join(',', OpenedDays.OrderBy(value => value)));
+
+        ClosePasswordDialog();
+    }
+}
