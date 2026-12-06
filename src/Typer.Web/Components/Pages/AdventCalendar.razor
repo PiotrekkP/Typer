@@ -26,43 +26,59 @@
             var available = IsDecember && dayNumber <= TodayDay;
             var opened = OpenedDays.Contains(dayNumber);
 
-            <button type="button"
-                    class="advent-door @(opened ? "is-open" : "") @(available ? "is-available" : "is-locked")"
-                    disabled="@(!available)"
-                    @onclick="() => ToggleDoor(dayNumber)"
-                    aria-label="@(opened ? $"Ukryj okienko {dayNumber}" : $"Okienko {dayNumber}")">
-                <span class="advent-door__number">@dayNumber</span>
-                @if (opened)
-                {
+            @if (opened && dayNumber == 2)
+            {
+                <div class="advent-door is-open is-available advent-door--music">
+                    <span class="advent-door__number">@dayNumber</span>
                     <span class="advent-door__message">
-                        @if (dayNumber == 2)
-                        {
-                            <span class="advent-door__video-preview">🎵</span>
-                            <strong>Odtwórz piosenkę</strong>
-                        }
-                        else if (dayNumber == 6)
-                        {
-                            <img class="advent-door__photo"
-                                 src="/images/pierwsza-wspolna-fotka.jfif"
-                                 alt="Pierwsza wspólna fotka" />
-                            <strong>Pierwsza wspólna fotka</strong>
-                        }
-                        else
-                        {
-                            <strong>@GetDoorMessage(dayNumber)</strong>
-                        }
-                        <span class="advent-door__hide"
-                              role="button"
-                              tabindex="0"
-                              @onclick="() => HideDoor(dayNumber)"
-                              @onclick:stopPropagation="true">Ukryj kartę</span>
+                        <strong>All I want for Christmas is You</strong>
                     </span>
-                }
-                else
-                {
-                    <span class="advent-door__hint">@(available ? "Otwórz" : "Jeszcze zamknięte")</span>
-                }
-            </button>
+                    <audio class="advent-music-player"
+                           controls
+                           preload="metadata"
+                           controlsList="nodownload">
+                        <source src="/audio/all-i-want-for-christmas.mp3" type="audio/mpeg" />
+                    </audio>
+                            <span class="advent-door__hide"
+                                  role="button"
+                                  tabindex="0"
+                                  @onclick="() => HideDoor(dayNumber)">Ukryj kartę</span>
+                </div>
+            }
+            else
+            {
+                <button type="button"
+                        class="advent-door @(opened ? "is-open" : "") @(available ? "is-available" : "is-locked")"
+                        disabled="@(!available)"
+                        @onclick="() => ToggleDoor(dayNumber)"
+                        aria-label="@(opened ? $"Ukryj okienko {dayNumber}" : $"Okienko {dayNumber}")">
+                    <span class="advent-door__number">@dayNumber</span>
+                    @if (opened)
+                    {
+                        <span class="advent-door__message">
+                            @if (dayNumber == 6)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/pierwsza-wspolna-fotka.jfif"
+                                     alt="Pierwsza wspólna fotka" />
+                                <strong>Pierwsza wspólna fotka</strong>
+                            }
+                            else
+                            {
+                                <strong>@GetDoorMessage(dayNumber)</strong>
+                            }
+                            <span class="advent-door__hide"
+                                  role="button"
+                                  tabindex="0"
+                                  @onclick="() => HideDoor(dayNumber)">Ukryj kartę</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="advent-door__hint">@(available ? "Otwórz" : "Jeszcze zamknięte")</span>
+                    }
+                </button>
+            }
         }
     </section>
 
@@ -110,7 +126,7 @@
                     <source src="/audio/all-i-want-for-christmas.mp3" type="audio/mpeg" />
                     Twoja przeglądarka nie obsługuje odtwarzacza audio.
                 </audio>
-                <button type="button" class="advent-music-play" @onclick="PlayMusic">▶ Włącz piosenkę</button>
+                <button type="button" class="advent-music-play" onclick="adventPlayMusic()">▶ Włącz piosenkę</button>
                 <p>Dotknij przycisku odtwarzania, jeśli Safari nie uruchomi dźwięku automatycznie.</p>
                 <button type="button" class="advent-video-hide" @onclick="HideVideoDoor">Ukryj okienko</button>
             </div>
@@ -189,25 +205,13 @@
             string.Join(',', OpenedDays.OrderBy(value => value)));
 
         ClosePasswordDialog();
-
-        if (day == 2)
-        {
-            _videoDoor = day;
-        }
     }
 
     private async Task ToggleDoor(int day)
     {
         if (OpenedDays.Contains(day))
         {
-            if (day == 2)
-            {
-                _videoDoor = day;
-            }
-            else
-            {
-                await HideDoor(day);
-            }
+            await HideDoor(day);
         }
         else
         {

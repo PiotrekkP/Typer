@@ -363,13 +363,13 @@ advent-video-backdrop {
     margin: 8px 0;
 }
 
-advent-music-player {
+.advent-music-player {
     width: 100%;
     height: 64px;
     display: block;
 }
 
-advent-music-play {
+.advent-music-play {
     display: block;
     width: 100%;
     min-height: 52px;
@@ -382,6 +382,32 @@ advent-music-play {
     font-weight: 800;
     cursor: pointer;
     touch-action: manipulation;
+}
+
+.advent-door--music {
+    aspect-ratio: auto;
+    min-height: 220px;
+    cursor: default;
+}
+
+.advent-music-hide {
+    position: relative;
+    z-index: 5;
+    display: inline-block;
+    width: auto;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #9f2f32;
+    font-size: inherit;
+    font-weight: 800;
+    text-decoration: underline;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 760px) {
