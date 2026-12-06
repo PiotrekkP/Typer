@@ -37,19 +37,15 @@
                     <span class="advent-door__message">
                         @if (dayNumber == 2)
                         {
-                            <iframe class="advent-door__video"
-                                    src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&mute=1&playsinline=1&rel=0&controls=1"
-                                    title="All i want for Christmas is you"
-                                    allow="autoplay; encrypted-media; picture-in-picture"
-                                    allowfullscreen></iframe>
-                            <strong>Dotknij głośnika, aby włączyć dźwięk</strong>
+                            <span class="advent-door__video-preview">🎵</span>
+                            <strong>Otwórz większy odtwarzacz</strong>
                         }
                         else if (dayNumber == 6)
                         {
                             <img class="advent-door__photo"
                                  src="/images/pierwsza-wspolna-fotka.jfif"
                                  alt="Pierwsza wspólna fotka" />
-                            <strong>Pierwsza wspólna fotka &lt;3</strong>
+                            <strong>Pierwsza wspólna fotka</strong>
                         }
                         else
                         {
@@ -94,6 +90,27 @@
             </div>
         </div>
     }
+
+    @if (_videoDoor is not null)
+    {
+        <div class="advent-video-backdrop" role="presentation">
+            <div class="advent-video-dialog" role="dialog" aria-modal="true" aria-labelledby="video-title">
+                <div class="advent-video-header">
+                    <h2 id="video-title">🎵 Piosenka dla Karolci</h2>
+                    <button type="button" class="advent-video-close" @onclick="CloseVideoDialog" aria-label="Zamknij">×</button>
+                </div>
+                <div class="advent-video-player">
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?playsinline=1&rel=0&controls=1"
+                        title="All I Want for Christmas Is You"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+                </div>
+                <p>Dotknij przycisku odtwarzania i głośnika w playerze.</p>
+                <button type="button" class="advent-video-hide" @onclick="HideVideoDoor">Ukryj okienko</button>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -101,6 +118,7 @@
     private const string Password = "piszczel";
     private HashSet<int> OpenedDays { get; set; } = [];
     private int? _passwordDoor;
+    private int? _videoDoor;
     private string _password = string.Empty;
     private string _passwordError = string.Empty;
     private bool IsDecember => DateTime.Today.Month == 12;
@@ -166,13 +184,25 @@
             string.Join(',', OpenedDays.OrderBy(value => value)));
 
         ClosePasswordDialog();
+
+        if (day == 2)
+        {
+            _videoDoor = day;
+        }
     }
 
     private async Task ToggleDoor(int day)
     {
         if (OpenedDays.Contains(day))
         {
-            await HideDoor(day);
+            if (day == 2)
+            {
+                _videoDoor = day;
+            }
+            else
+            {
+                await HideDoor(day);
+            }
         }
         else
         {
@@ -198,4 +228,20 @@
         9 => "Może kino?",
         _ => string.Empty
     };
+
+    private void RequestOpenVideo()
+    {
+        _videoDoor = 2;
+    }
+
+    private void CloseVideoDialog()
+    {
+        _videoDoor = null;
+    }
+
+    private async Task HideVideoDoor()
+    {
+        _videoDoor = null;
+        await HideDoor(2);
+    }
 }
