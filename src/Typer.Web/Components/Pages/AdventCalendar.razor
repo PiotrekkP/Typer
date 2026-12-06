@@ -38,10 +38,11 @@
                         @if (dayNumber == 2)
                         {
                             <iframe class="advent-door__video"
-                                    src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&rel=0"
+                                    src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&mute=1&playsinline=1&rel=0&controls=1"
                                     title="All i want for Christmas is you"
                                     allow="autoplay; encrypted-media; picture-in-picture"
                                     allowfullscreen></iframe>
+                            <strong>Dotknij głośnika, aby włączyć dźwięk</strong>
                         }
                         else if (dayNumber == 6)
                         {
@@ -189,11 +190,10 @@
     private static string GetDoorMessage(int day) => day switch
     {
         1 => "Odliczanie czas start",
-        2 => "Dziękuję za wspólne chwile",
-        3 => "Start",
-        4 => "",
+        3 => "Tu było mega ślisko w czwartek jakby co",
+        4 => "Jesteś najwspanialsza na świecie",
         5 => "Bardzo Cię Kocham <3",
-        7 => "A teraz szukaaaaj ",
+        7 => "Szukaj w domu batoników :*",
         8 => "Smacznej kawusi",
         9 => "Może kino?",
         _ => string.Empty
