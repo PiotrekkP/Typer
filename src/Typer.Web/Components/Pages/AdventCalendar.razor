@@ -64,6 +64,13 @@
                                      alt="Pierwsza wspólna fotka" />
                                 <strong>Pierwsza wspólna fotka</strong>
                             }
+                            else if (dayNumber == 12)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/pdw.png"
+                                     alt="Pozdrowienia do Wielunia" />
+                                <strong>@GetDoorMessage(dayNumber)</strong>
+                            }
                             else
                             {
                                 <strong>@GetDoorMessage(dayNumber)</strong>
@@ -236,7 +243,7 @@
 
     private static string GetDoorMessage(int day) => day switch
     {
-        1 => "Odliczanie czas start",
+        1 => "Odliczanie czas start!",
         3 => "Tu było mega ślisko w czwartek jakby co",
         4 => "Jesteś najwspanialsza na świecie",
         5 => "Bardzo Cię Kocham <3",
@@ -244,7 +251,10 @@
         8 => "Smacznej kawusi, podziękuj Olusi",
         9 => "Ty, ja, Plac Wilsona, 20:30",
         10 => "Ciekawostka: 10 grudnia 1903 Maria Curie dostała Nagrodę Nobla za utwór All I Want for Christmas is You",
-        11 => "Wiesz, że w tym roku w Wigilię będzie pełnia księżyca? 🌕 A powtórka dopiero za 19 lat!",
+        11 => "Wyzywam Cię na pojedynek w sudoku. Wygrany wymyśla nagrodę. 😏",
+        12 => "Pozdrowienia do Wielunia",
+        13 => "Wiesz, że w tym roku w Wigilię będzie pełnia księżyca? 🌕 A powtórka dopiero za 19 lat!",
+        14 => "14 grudnia urodził się np. Jakub Błaszczykowski, ten co nie strzelił karnego z Portugalią w 2016..",
         _ => string.Empty
     };
 
