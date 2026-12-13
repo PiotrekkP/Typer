@@ -24,7 +24,7 @@
         @for (var day = 1; day <= 25; day++)
         {
             var dayNumber = day;
-            var available = IsDecember && dayNumber <= TodayDay;
+            var available = IsDoorAvailable(dayNumber);
             var opened = OpenedDays.Contains(dayNumber);
 
             @if (opened && dayNumber == 2)
@@ -70,6 +70,12 @@
                                      src="/images/pdw.png"
                                      alt="Pozdrowienia do Wielunia" />
                                 <strong>@GetDoorMessage(dayNumber)</strong>
+                            }
+                            else if (dayNumber == 15)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/kermit.PNG"
+                                     alt="Smacznej herbatki" />
                             }
                             else
                             {
@@ -150,9 +156,11 @@
     private int? _videoDoor;
     private string _password = string.Empty;
     private string _passwordError = string.Empty;
+    private int _todayYear;
     private int _todayMonth;
     private int _todayDay;
-    private bool IsDecember => _todayMonth == 12;
+    private int _todayHour;
+    private bool IsDecember => _todayYear == 2026 && _todayMonth == 12;
     private int TodayDay => IsDecember ? _todayDay : 0;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -163,9 +171,11 @@
         }
 
         var today = await JS.InvokeAsync<JsonElement>("adventGetToday");
+        _todayYear = today.GetProperty("year").GetInt32();
         _todayMonth = today.GetProperty("month").GetInt32();
         _todayDay = today.GetProperty("day").GetInt32();
-        await JS.InvokeVoidAsync("adventScheduleMidnightReload");
+        _todayHour = today.GetProperty("hour").GetInt32();
+        await JS.InvokeVoidAsync("adventScheduleCalendarRefresh");
 
         var saved = await JS.InvokeAsync<string>("localStorage.getItem", StorageKey);
         if (!string.IsNullOrWhiteSpace(saved))
@@ -184,7 +194,7 @@
 
     private void RequestOpenDoor(int day)
     {
-        if (!IsDecember || day > TodayDay || OpenedDays.Contains(day))
+        if (!IsDoorAvailable(day) || OpenedDays.Contains(day))
         {
             return;
         }
@@ -193,6 +203,10 @@
         _password = string.Empty;
         _passwordError = string.Empty;
     }
+
+    private bool IsDoorAvailable(int day) =>
+        IsDecember &&
+        (day <= TodayDay || (day == 15 && TodayDay == 14 && _todayHour >= 19));
 
     private void ClosePasswordDialog()
     {
