@@ -77,6 +77,13 @@
                                      src="/images/kermit.PNG"
                                      alt="Smacznej herbatki" />
                             }
+                            else if (dayNumber == 16)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/buziaczki-16.jpg"
+                                     alt="Buziaczki" />
+                                <strong>Buziaczki :*</strong>
+                            }
                             else
                             {
                                 <strong>@GetDoorMessage(dayNumber)</strong>
@@ -156,12 +163,8 @@
     private int? _videoDoor;
     private string _password = string.Empty;
     private string _passwordError = string.Empty;
-    private int _todayYear;
-    private int _todayMonth;
-    private int _todayDay;
-    private int _todayHour;
-    private bool IsDecember => _todayYear == 2026 && _todayMonth == 12;
-    private int TodayDay => IsDecember ? _todayDay : 0;
+    private DateTime _browserLocalNow;
+    private bool _hasBrowserTime;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -171,10 +174,14 @@
         }
 
         var today = await JS.InvokeAsync<JsonElement>("adventGetToday");
-        _todayYear = today.GetProperty("year").GetInt32();
-        _todayMonth = today.GetProperty("month").GetInt32();
-        _todayDay = today.GetProperty("day").GetInt32();
-        _todayHour = today.GetProperty("hour").GetInt32();
+        _browserLocalNow = new DateTime(
+            today.GetProperty("year").GetInt32(),
+            today.GetProperty("month").GetInt32(),
+            today.GetProperty("day").GetInt32(),
+            today.GetProperty("hour").GetInt32(),
+            today.GetProperty("minute").GetInt32(),
+            today.GetProperty("second").GetInt32());
+        _hasBrowserTime = true;
         await JS.InvokeVoidAsync("adventScheduleCalendarRefresh");
 
         var saved = await JS.InvokeAsync<string>("localStorage.getItem", StorageKey);
@@ -204,9 +211,16 @@
         _passwordError = string.Empty;
     }
 
-    private bool IsDoorAvailable(int day) =>
-        IsDecember &&
-        (day <= TodayDay || (day == 15 && TodayDay == 14 && _todayHour >= 19));
+    private bool IsDoorAvailable(int day)
+    {
+        if (!_hasBrowserTime || day is < 1 or > 25)
+        {
+            return false;
+        }
+
+        var unlockAt = new DateTime(2026, 12, day).AddDays(-1).AddHours(22);
+        return _browserLocalNow >= unlockAt;
+    }
 
     private void ClosePasswordDialog()
     {

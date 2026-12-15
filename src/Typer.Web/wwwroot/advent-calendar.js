@@ -4,21 +4,19 @@ window.adventGetToday = function () {
         year: today.getFullYear(),
         month: today.getMonth() + 1,
         day: today.getDate(),
-        hour: today.getHours()
+        hour: today.getHours(),
+        minute: today.getMinutes(),
+        second: today.getSeconds()
     };
 };
 
 window.adventScheduleCalendarRefresh = function () {
     const now = new Date();
     const nextRefresh = new Date(now);
-    nextRefresh.setHours(24, 0, 0, 50);
+    nextRefresh.setHours(22, 0, 5, 0);
 
-    if (now.getFullYear() === 2026 &&
-        now.getMonth() === 11 &&
-        now.getDate() === 14 &&
-        now.getHours() < 19) {
-        nextRefresh.setDate(14);
-        nextRefresh.setHours(19, 0, 0, 50);
+    if (now >= nextRefresh) {
+        nextRefresh.setDate(nextRefresh.getDate() + 1);
     }
 
     const delay = Math.min(nextRefresh.getTime() - now.getTime(), 2147483647);
