@@ -3,6 +3,7 @@
 @using System.Text.Json
 @rendermode InteractiveServer
 @inject IJSRuntime JS
+@inject IWebHostEnvironment Environment
 
 <PageTitle>Kalendarz dla Misia</PageTitle>
 
@@ -27,23 +28,23 @@
             var available = IsDoorAvailable(dayNumber);
             var opened = OpenedDays.Contains(dayNumber);
 
-            @if (opened && dayNumber == 2)
+            @if (opened && dayNumber is 2 or 18)
             {
                 <div class="advent-door is-open is-available advent-door--music">
                     <span class="advent-door__number">@dayNumber</span>
                     <span class="advent-door__message">
-                        <strong>All I want for Christmas is You</strong>
+                        <strong>@(dayNumber == 2 ? "All I want for Christmas is You" : "Słonecznikiiiii")</strong>
                     </span>
                     <audio class="advent-music-player"
                            controls
                            preload="metadata"
                            controlsList="nodownload">
-                        <source src="/audio/all-i-want-for-christmas.mp3" type="audio/mpeg" />
+                        <source src="@(dayNumber == 2 ? "/audio/all-i-want-for-christmas.mp3" : "/audio/sloneczniki-wangoga.mp3")" type="audio/mpeg" />
                     </audio>
-                            <span class="advent-door__hide"
-                                  role="button"
-                                  tabindex="0"
-                                  @onclick="() => HideDoor(dayNumber)">Ukryj kartę</span>
+                    <span class="advent-door__hide"
+                          role="button"
+                          tabindex="0"
+                          @onclick="() => HideDoor(dayNumber)">Ukryj kartę</span>
                 </div>
             }
             else
@@ -83,6 +84,23 @@
                                      src="/images/buziaczki-16.jpg"
                                      alt="Buziaczki" />
                                 <strong>Buziaczki :*</strong>
+                            }
+                            else if (dayNumber == 19)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/dniwielunia.jpg"
+                                     alt="Dni Działoszyna i Wieluń" />
+                            }
+                            else if (dayNumber == 20)
+                            {
+                                <img class="advent-door__photo"
+                                     src="/images/Talon-19.png"
+                                     alt="Talon na kawę i cannoli" />
+                                <strong>Przy produkcji grafiki nie zginęło żadne AI</strong>
+                            }
+                            else if (dayNumber == 17)
+                            {
+                                <strong class="advent-door__poem">@GetDoorMessage(dayNumber)</strong>
                             }
                             else
                             {
@@ -213,6 +231,11 @@
 
     private bool IsDoorAvailable(int day)
     {
+        if (Environment.IsDevelopment())
+        {
+            return day is >= 1 and <= 25;
+        }
+
         if (!_hasBrowserTime || day is < 1 or > 25)
         {
             return false;
@@ -283,6 +306,8 @@
         12 => "Pozdrowienia do Wielunia",
         13 => "Wiesz, że w tym roku w Wigilię będzie pełnia księżyca? 🌕 A powtórka dopiero za 19 lat!",
         14 => "14 grudnia 1955 16 państw dołączyło do Organizacji Narodów Zjednoczonych. 16 podzielić na dwa (bo jest nas  dwoje) daje 8, a 8 to wiadomo.",
+        17 => "Na górze eustomy,\nna dole goździki,\nchce być przy Tobie\njak dzwonią budziki",
+        19 => "",
         _ => string.Empty
     };
 

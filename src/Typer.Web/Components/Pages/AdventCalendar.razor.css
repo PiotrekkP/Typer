@@ -133,6 +133,12 @@
     color: #8f2428;
 }
 
+.advent-door__poem {
+    white-space: pre-line;
+    line-height: 1.45;
+    text-align: right;
+}
+
 .advent-snow {
     position: absolute;
     inset: 0;
